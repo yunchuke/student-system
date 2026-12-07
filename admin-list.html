@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生列表</title>
+    <link rel="stylesheet" href="public/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>管理员 - 学生列表</h2>
+            <input id="searchKey" placeholder="搜索学号/姓名/专业">
+            <button class="btn btn-default" onclick="search()">查询</button>
+            <button class="btn btn-primary" onclick="location.href='admin-edit.html'">新增学生</button>
+            <button class="btn btn-danger" onclick="logout()">退出</button>
+            <table id="table">
+                <thead>
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>年龄</th>
+                        <th>班级</th>
+                        <th>专业</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="public/common.js"></script>
+    <script>
+        checkAuth("admin");
+        async function loadList(key = "") {
+            let url = "/api/student-list";
+            if (key) url = `/api/search?key=${encodeURIComponent(key)}`;
+            const { data } = await apiFetch(url);
+            if (data.code !== 0) {
+                showTip(data.message, "err");
+                return;
+            }
+            const tb = document.querySelector("#table tbody");
+            tb.innerHTML = "";
+            data.data.forEach(row => {
+                tb.innerHTML += `
+    <tr>
+      <td data-label="学号">${row.stu_no}</td>
+      <td data-label="姓名">${row.name}</td>
+      <td data-label="性别">${row.gender}</td>
+      <td data-label="年龄">${row.age}</td>
+      <td data-label="班级">${row.class_name}</td>
+      <td data-label="专业">${row.major}</td>
+      <td data-label="操作">
+        <button class="btn btn-default" onclick="edit(${row.id})">编辑</button>
+        <button class="btn btn-danger" onclick="del(${row.id})">删除</button>
+      </td>
+    </tr>`;
+            });
+        }
+        function search() {
+            loadList(document.getElementById("searchKey").value.trim());
+        }
+        function edit(id) {
+            location.href = `admin-edit.html?id=${id}`;
+        }
+        async function del(id) {
+            if (!confirm("确定删除？")) return;
+            const { data } = await apiFetch("/api/student-delete", { method: "POST", body: JSON.stringify({ id }) });
+            showTip(data.code === 0 ? "删除成功" : data.message, data.code === 0 ? "ok" : "err");
+            loadList();
+        }
+        loadList();
+    </script>
+</body>
+
+</html>

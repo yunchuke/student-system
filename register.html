@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生注册</title>
+    <link rel="stylesheet" href="public/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>学生注册</h2>
+            <input id="stu_no" placeholder="学号">
+            <input id="name" placeholder="姓名">
+            <input id="gender" placeholder="性别">
+            <input id="age" placeholder="年龄">
+            <input id="class_name" placeholder="班级">
+            <input id="major" placeholder="专业">
+            <input id="pwd" type="password" placeholder="密码">
+            <button class="btn btn-primary" onclick="reg()">注册</button>
+            <br>
+            <a href="login.html">去登录</a>
+        </div>
+    </div>
+    <script src="public/common.js"></script>
+    <script>
+        async function reg() {
+            const body = {
+                stu_no: document.getElementById("stu_no").value.trim(),
+                name: document.getElementById("name").value.trim(),
+                gender: document.getElementById("gender").value.trim(),
+                age: Number(document.getElementById("age").value),
+                class_name: document.getElementById("class_name").value.trim(),
+                major: document.getElementById("major").value.trim(),
+                password: document.getElementById("pwd").value
+            };
+            const { data } = await apiFetch("/api/register", { method: "POST", body: JSON.stringify(body) });
+            if (data.code === 0) {
+                showTip("注册成功，请登录");
+                setTimeout(() => location.href = "login.html", 1200);
+            } else {
+                showTip(data.message, "err");
+            }
+        }
+    </script>
+</body>
+
+</html>

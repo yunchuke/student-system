@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>查询结果</title>
+    <link rel="stylesheet" href="public/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>查询结果</h2>
+            <table id="table">
+                <thead>
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>年龄</th>
+                        <th>班级</th>
+                        <th>专业</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <a href="admin-list.html">返回列表</a>
+        </div>
+    </div>
+    <script src="public/common.js"></script>
+    <script>
+        checkAuth("admin");
+        // 这个页面你可以自行改成独立展示搜索结果，当前主要搜索入口放在列表页
+    </script>
+</body>
+
+</html>

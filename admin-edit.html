@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增/编辑学生</title>
+    <link rel="stylesheet" href="public/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2 id="title">新增学生</h2>
+            <input id="stu_no" placeholder="学号">
+            <input id="name" placeholder="姓名">
+            <input id="gender" placeholder="性别">
+            <input id="age" placeholder="年龄">
+            <input id="class_name" placeholder="班级">
+            <input id="major" placeholder="专业">
+            <input id="pwd" type="password" placeholder="新增时填写密码，编辑可不填">
+            <button class="btn btn-primary" onclick="save()">保存</button>
+            <a href="admin-list.html">返回列表</a>
+        </div>
+    </div>
+    <script src="public/common.js"></script>
+    <script>
+        checkAuth("admin");
+        const params = new URLSearchParams(location.search);
+        const editId = params.get("id");
+        if (editId) {
+            document.getElementById("title").innerText = "编辑学生";
+        }
+        async function save() {
+            const stu_no = document.getElementById("stu_no").value.trim();
+            const name = document.getElementById("name").value.trim();
+            const gender = document.getElementById("gender").value.trim();
+            const age = Number(document.getElementById("age").value);
+            const class_name = document.getElementById("class_name").value.trim();
+            const major = document.getElementById("major").value.trim();
+            const password = document.getElementById("pwd").value;
+            if (editId) {
+                const { data } = await apiFetch("/api/student-update", {
+                    method: "POST",
+                    body: JSON.stringify({ id: editId, stu_no, name, gender, age, class_name, major })
+                });
+                if (data.code === 0) {
+                    showTip("修改成功");
+                    setTimeout(() => location.href = "admin-list.html", 1000);
+                } else showTip(data.message, "err");
+            } else {
+                const { data } = await apiFetch("/api/student-add", {
+                    method: "POST",
+                    body: JSON.stringify({ stu_no, name, gender, age, class_name, major, password })
+                });
+                if (data.code === 0) {
+                    showTip("新增成功");
+                    setTimeout(() => location.href = "admin-list.html", 1000);
+                } else showTip(data.message, "err");
+            }
+        }
+    </script>
+</body>
+
+</html>
