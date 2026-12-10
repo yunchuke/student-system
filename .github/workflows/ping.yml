@@ -1,0 +1,18 @@
+name: ping
+on:
+  push:
+    branches: [ main ]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        run: |
+          BASE=https://project-8h4qj.vercel.app
+          echo "DNS:"; getent hosts project-8h4qj.vercel.app || nslookup project-8h4qj.vercel.app || true
+          echo "---"
+          curl -sS -o /dev/null -w "root=%{http_code} ip=%{remote_ip} time=%{time_total}\n" --max-time 25 "$BASE/"
+          curl -sS -o /dev/null -w "students=%{http_code}\n" --max-time 25 "$BASE/students.html"
+          curl -sS -w "\nstatus=%{http_code}\n" --max-time 25 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' -d '{"username":"admin","password":"admin","role":"admin"}'
+          echo "--- headers ---"
+          curl -sS -D - -o /dev/null --max-time 25 "$BASE/" | head -20
