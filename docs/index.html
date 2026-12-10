@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 学生信息管理系统</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/mock-api.js"></script>
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-hero">
+      <div class="auth-brand">
+        <div class="auth-logo">🎓</div>
+        <span>学生信息管理系统</span>
+      </div>
+
+      <div class="auth-hero-main">
+        <h2>让每一份学生档案<br />都清晰、准确、触手可及</h2>
+        <p>面向教务管理的一体化信息平台，管理员统一维护学生资料，学生随时查看本人信息。</p>
+        <ul class="auth-points">
+          <li><span class="dot">✓</span>学号 · 姓名 · 班级 · 专业 全字段管理</li>
+          <li><span class="dot">✓</span>关键词秒级检索，支持多条件筛选分页</li>
+          <li><span class="dot">✓</span>密码加密存储，角色权限相互隔离</li>
+          <li><span class="dot">✓</span>云端数据库实时同步，随时随地方便访问</li>
+        </ul>
+      </div>
+
+      <div class="auth-hero-foot">© 2026 学生信息管理系统 · 教务信息化实践项目</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h1>欢迎回来</h1>
+        <p class="auth-sub">请选择身份并登录，开启今天的教务工作</p>
+
+        <div class="auth-tabs" id="roleTabs">
+          <button type="button" class="active" data-role="admin">管理员登录</button>
+          <button type="button" data-role="student">学生登录</button>
+        </div>
+
+        <form class="auth-form" id="loginForm" autocomplete="on" novalidate>
+          <div class="field">
+            <label for="username" id="usernameLabel">管理员用户名<span class="req">*</span></label>
+            <input class="input" id="username" name="username" type="text" placeholder="请输入用户名" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="password">密码<span class="req">*</span></label>
+            <input class="input" id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required />
+          </div>
+
+          <div style="margin-top: 20px">
+            <button class="btn btn-primary btn-block" id="submitBtn" type="submit">登 录</button>
+          </div>
+        </form>
+
+        <div class="auth-tip" id="roleTip">
+          默认管理员账号：<b>admin</b> &nbsp;/&nbsp; 默认密码：<b>admin</b>
+        </div>
+
+        <div class="auth-foot" id="footArea" style="display: none">
+          还没有账号？<a href="register.html">学生注册</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      let role = 'admin';
+      const params = new URLSearchParams(location.search);
+
+      /* 已登录则直接进入系统 */
+      API.get('/api/auth/me')
+        .then((res) => {
+          if (res.user) {
+            location.replace(res.user.role === 'admin' ? 'dashboard.html' : 'profile.html');
+          }
+        })
+        .catch(() => {});
+
+      if (params.get('expired')) {
+        UI.toast('登录状态已失效，请重新登录', 'info');
+      }
+
+      const tabs = document.getElementById('roleTabs');
+      const label = document.getElementById('usernameLabel');
+      const input = document.getElementById('username');
+      const tip = document.getElementById('roleTip');
+      const foot = document.getElementById('footArea');
+
+      function switchRole(next) {
+        role = next;
+        tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.role === role));
+        if (role === 'admin') {
+          label.innerHTML = '管理员用户名<span class="req">*</span>';
+          input.placeholder = '请输入管理员用户名';
+          input.value = '';
+          tip.innerHTML = '默认管理员账号：<b>admin</b> &nbsp;/&nbsp; 默认密码：<b>admin</b>';
+          foot.style.display = 'none';
+        } else {
+          label.innerHTML = '学号<span class="req">*</span>';
+          input.placeholder = '请输入您的学号';
+          input.value = '';
+          tip.innerHTML = '学生使用<b>学号</b>登录；演示账号 <b>2024011501</b>，密码 <b>123456</b>';
+          foot.style.display = 'block';
+        }
+      }
+
+      tabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-role]');
+        if (btn) switchRole(btn.dataset.role);
+      });
+
+      const form = document.getElementById('loginForm');
+      const submitBtn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = input.value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!username) return UI.toast(role === 'admin' ? '请输入管理员用户名' : '请输入学号', 'err');
+        if (!password) return UI.toast('请输入密码', 'err');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '登录中…';
+        try {
+          const res = await API.post('/api/auth/login', { role, username, password });
+          UI.toast(res.message || '登录成功', 'ok');
+          setTimeout(() => location.replace(res.redirect || 'dashboard.html'), 320);
+        } catch (err) {
+          UI.toast(err.message, 'err');
+          submitBtn.disabled = false;
+          submitBtn.textContent = '登 录';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生注册 · 学生信息管理系统</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/mock-api.js"></script>
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-hero">
+      <div class="auth-brand">
+        <div class="auth-logo">🎓</div>
+        <span>学生信息管理系统</span>
+      </div>
+
+      <div class="auth-hero-main">
+        <h2>创建你的学生账号<br />信息在校期间随时可查</h2>
+        <p>注册后使用学号登录，即可查看本人的姓名、班级、专业等档案信息；如信息有误，请联系教务管理员核实修改。</p>
+        <ul class="auth-points">
+          <li><span class="dot">1</span>填写真实的学号与姓名</li>
+          <li><span class="dot">2</span>设置 6 位以上登录密码</li>
+          <li><span class="dot">3</span>注册成功后自动登录</li>
+        </ul>
+      </div>
+
+      <div class="auth-hero-foot">© 2026 学生信息管理系统 · 教务信息化实践项目</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card wide">
+        <h1>学生注册</h1>
+        <p class="auth-sub">请填写真实信息，注册后使用学号登录</p>
+
+        <form class="auth-form form-grid" id="registerForm" style="margin-top: 24px" novalidate>
+          <div class="field">
+            <label for="student_no">学号<span class="req">*</span></label>
+            <input class="input" id="student_no" name="student_no" type="text" placeholder="例如 2024011501" maxlength="20" required />
+          </div>
+
+          <div class="field">
+            <label for="name">姓名<span class="req">*</span></label>
+            <input class="input" id="name" name="name" type="text" placeholder="请输入真实姓名" maxlength="20" required />
+          </div>
+
+          <div class="field">
+            <label for="gender">性别<span class="req">*</span></label>
+            <select class="input" id="gender" name="gender" required>
+              <option value="">请选择性别</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="age">年龄<span class="req">*</span></label>
+            <input class="input" id="age" name="age" type="number" min="14" max="60" placeholder="例如 20" required />
+          </div>
+
+          <div class="field">
+            <label for="class_name">班级<span class="req">*</span></label>
+            <input class="input" id="class_name" name="class_name" type="text" placeholder="例如 网络工程2301" maxlength="50" required />
+          </div>
+
+          <div class="field">
+            <label for="major">专业<span class="req">*</span></label>
+            <input class="input" id="major" name="major" type="text" placeholder="例如 网络工程" maxlength="50" required />
+          </div>
+
+          <div class="field">
+            <label for="phone">手机号</label>
+            <input class="input" id="phone" name="phone" type="tel" placeholder="选填，11 位手机号" maxlength="11" />
+          </div>
+
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input class="input" id="email" name="email" type="email" placeholder="选填，用于接收通知" maxlength="100" />
+          </div>
+
+          <div class="field">
+            <label for="password">密码<span class="req">*</span></label>
+            <input class="input" id="password" name="password" type="password" placeholder="6-32 位字符" autocomplete="new-password" required />
+          </div>
+
+          <div class="field">
+            <label for="password2">确认密码<span class="req">*</span></label>
+            <input class="input" id="password2" name="password2" type="password" placeholder="请再次输入密码" autocomplete="new-password" required />
+          </div>
+
+          <div class="full" style="margin-top: 6px">
+            <button class="btn btn-primary btn-block" id="submitBtn" type="submit">注册并登录</button>
+          </div>
+        </form>
+
+        <div class="auth-foot" style="margin-top: 18px">
+          已有账号？<a href="index.html">返回登录</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('registerForm');
+      const submitBtn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const get = (id) => document.getElementById(id).value.trim();
+        const payload = {
+          student_no: get('student_no'),
+          name: get('name'),
+          gender: get('gender'),
+          age: get('age'),
+          class_name: get('class_name'),
+          major: get('major'),
+          phone: get('phone'),
+          email: get('email'),
+          password: document.getElementById('password').value
+        };
+        const password2 = document.getElementById('password2').value;
+
+        if (!payload.student_no) return UI.toast('请填写学号', 'err');
+        if (!/^[0-9A-Za-z]{4,20}$/.test(payload.student_no)) return UI.toast('学号需为 4-20 位数字或字母', 'err');
+        if (!payload.name) return UI.toast('请填写姓名', 'err');
+        if (!payload.gender) return UI.toast('请选择性别', 'err');
+        if (!payload.age) return UI.toast('请填写年龄', 'err');
+        if (!payload.class_name) return UI.toast('请填写班级', 'err');
+        if (!payload.major) return UI.toast('请填写专业', 'err');
+        if (payload.phone && !/^1[3-9]\d{9}$/.test(payload.phone)) return UI.toast('手机号格式不正确', 'err');
+        if (payload.password.length < 6) return UI.toast('密码至少 6 位', 'err');
+        if (payload.password !== password2) return UI.toast('两次输入的密码不一致', 'err');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '提交中…';
+        try {
+          const res = await API.post('/api/auth/register', payload);
+          UI.toast(res.message || '注册成功', 'ok');
+          setTimeout(() => location.replace(res.redirect || 'profile.html'), 400);
+        } catch (err) {
+          UI.toast(err.message, 'err');
+          submitBtn.disabled = false;
+          submitBtn.textContent = '注册并登录';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

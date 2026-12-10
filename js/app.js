@@ -24,7 +24,11 @@
       }
 
       if (res.status === 401 && !url.includes('/auth/login')) {
-        location.replace('/index.html?expired=1');
+        /* 登录页和注册页本身允许未登录，不能跳转，否则会无限刷新 */
+        const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        if (page !== 'index.html' && page !== 'register.html' && page !== '') {
+          location.replace('/index.html?expired=1');
+        }
         throw new Error('登录状态已失效');
       }
       if (!res.ok || data.ok === false) {

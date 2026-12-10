@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据概览 · 学生信息管理系统</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/mock-api.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-backdrop" id="backdrop"></div>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <div class="content">
+        <div class="page-head">
+          <div>
+            <h2>数据概览</h2>
+            <p>学生档案的整体分布与最新录入情况</p>
+          </div>
+          <div class="spacer"></div>
+          <a class="btn btn-ghost" href="students.html">查看全部学生</a>
+          <a class="btn btn-primary" href="student-form.html">+ 新增学生</a>
+        </div>
+
+        <div class="stat-grid" id="statGrid">
+          <div class="stat c-brand">
+            <div class="label">学生总数</div>
+            <div class="value" id="statTotal">—</div>
+            <div class="foot">系统内已登记的学生档案</div>
+          </div>
+          <div class="stat c-violet">
+            <div class="label">班级数量</div>
+            <div class="value" id="statClass">—</div>
+            <div class="foot">覆盖的行政班级个数</div>
+          </div>
+          <div class="stat c-cyan">
+            <div class="label">专业数量</div>
+            <div class="value" id="statMajor">—</div>
+            <div class="foot">涉及的专业方向个数</div>
+          </div>
+          <div class="stat c-amber">
+            <div class="label">平均年龄</div>
+            <div class="value" id="statAge">—</div>
+            <div class="foot">男 <b id="statMale">0</b> 人 · 女 <b id="statFemale">0</b> 人</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div style="display: grid; gap: 16px; align-content: start">
+            <section class="card">
+              <div class="card-head">
+                <h3>专业分布</h3>
+                <div class="spacer"></div>
+                <span class="sub">按学生人数排序</span>
+              </div>
+              <div class="card-pad" id="majorChart">
+                <div class="skeleton-line" style="margin-bottom: 14px"></div>
+                <div class="skeleton-line" style="margin-bottom: 14px; width: 80%"></div>
+                <div class="skeleton-line" style="width: 60%"></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3>快捷操作</h3>
+              </div>
+              <div class="card-pad">
+                <div class="quick-grid">
+                  <a class="quick" href="student-form.html"><span class="ico">➕</span>新增学生档案</a>
+                  <a class="quick" href="students.html"><span class="ico">🔍</span>检索学生信息</a>
+                  <a class="quick" href="students.html?gender=女"><span class="ico">👩</span>查看女生名单</a>
+                  <a class="quick" href="profile.html"><span class="ico">🔑</span>修改管理员密码</a>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>最近录入</h3>
+              <div class="spacer"></div>
+              <span class="sub">最新 5 条</span>
+            </div>
+            <div class="card-pad">
+              <ul class="mini-list" id="recentList">
+                <li><div class="skeleton-line" style="width: 100%"></div></li>
+                <li><div class="skeleton-line" style="width: 90%"></div></li>
+                <li><div class="skeleton-line" style="width: 95%"></div></li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (async function () {
+      const me = await bootLayout({ active: 'dashboard', title: '数据概览', crumb: '首页 / 概览', allow: ['admin'] });
+      if (!me) return;
+
+      try {
+        const stats = await API.get('/api/stats');
+        document.getElementById('statTotal').textContent = stats.total;
+        document.getElementById('statClass').textContent = stats.classCount;
+        document.getElementById('statMajor').textContent = stats.majorCount;
+        document.getElementById('statAge').textContent = stats.avgAge ? `${stats.avgAge} 岁` : '—';
+        document.getElementById('statMale').textContent = stats.male;
+        document.getElementById('statFemale').textContent = stats.female;
+
+        const max = Math.max(1, ...stats.byMajor.map((m) => m.count));
+        const chart = document.getElementById('majorChart');
+        if (!stats.byMajor.length) {
+          chart.innerHTML = '<div class="empty"><span class="emoji">📊</span><b>暂无专业数据</b><p>新增学生后即可看到分布统计</p></div>';
+        } else {
+          chart.innerHTML = stats.byMajor
+            .map(
+              (m) => `
+              <div class="bar-row">
+                <div class="bar-name" title="${UI.escapeHtml(m.major)}">${UI.escapeHtml(m.major)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width: 0" data-w="${Math.round((m.count / max) * 100)}"></div></div>
+                <div class="bar-val">${m.count}</div>
+              </div>`
+            )
+            .join('');
+          requestAnimationFrame(() => {
+            chart.querySelectorAll('.bar-fill').forEach((el) => {
+              el.style.width = `${el.dataset.w}%`;
+            });
+          });
+        }
+
+        const recent = document.getElementById('recentList');
+        if (!stats.recent.length) {
+          recent.innerHTML = '<li><div class="empty" style="padding:24px 0"><b>暂无记录</b></div></li>';
+        } else {
+          recent.innerHTML = stats.recent
+            .map(
+              (s) => `
+              <li>
+                <div class="avatar">${UI.escapeHtml(UI.initials(s.name))}</div>
+                <div class="who">
+                  <b>${UI.escapeHtml(s.name)}</b>
+                  <span>${UI.escapeHtml(s.class_name)} · ${UI.escapeHtml(s.major)}</span>
+                </div>
+                <div class="no">${UI.escapeHtml(s.student_no)}</div>
+              </li>`
+            )
+            .join('');
+        }
+      } catch (err) {
+        UI.toast(err.message, 'err');
+      }
+    })();
+  </script>
+</body>
+</html>

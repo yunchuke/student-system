@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生详情 · 学生信息管理系统</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/mock-api.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-backdrop" id="backdrop"></div>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <div class="content narrow">
+        <div class="page-head">
+          <div>
+            <h2>学生档案详情</h2>
+            <p>完整查看该学生的基本信息与联系资料</p>
+          </div>
+          <div class="spacer"></div>
+          <a class="btn btn-ghost" href="students.html">返回列表</a>
+        </div>
+
+        <section class="card">
+          <div class="detail-head" id="detailHead">
+            <div class="avatar">—</div>
+            <div>
+              <h3>加载中…</h3>
+              <div class="sub">正在获取学生信息</div>
+            </div>
+          </div>
+
+          <div class="info-strip" id="infoStrip" style="display: none"></div>
+
+          <div class="detail-grid" id="detailGrid"></div>
+
+          <div class="form-actions" id="actions" style="display: none">
+            <button class="btn btn-danger" id="delBtn">删除档案</button>
+            <a class="btn btn-primary" id="editBtn" href="#">编辑信息</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (async function () {
+      const id = UI.getQuery('id');
+      const me = await bootLayout({
+        active: 'students',
+        title: '学生详情',
+        crumb: '首页 / 学生信息 / 详情',
+        allow: ['admin', 'student']
+      });
+      if (!me) return;
+
+      if (!id) {
+        UI.toast('缺少学生 ID', 'err');
+        setTimeout(() => location.replace('students.html'), 900);
+        return;
+      }
+
+      const head = document.getElementById('detailHead');
+      const strip = document.getElementById('infoStrip');
+      const grid = document.getElementById('detailGrid');
+      const actions = document.getElementById('actions');
+
+      try {
+        const res = await API.get(`/api/students/${id}`);
+        const s = res.student;
+
+        document.title = `${s.name} · 学生详情`;
+        head.innerHTML = `
+          <div class="avatar">${UI.escapeHtml(UI.initials(s.name))}</div>
+          <div>
+            <h3>${UI.escapeHtml(s.name)}
+              <span class="tag ${s.gender === '男' ? 'male' : 'female'}" style="vertical-align: middle; margin-left: 6px">${UI.escapeHtml(s.gender)}</span>
+            </h3>
+            <div class="sub">学号 ${UI.escapeHtml(s.student_no)}</div>
+          </div>
+          <div class="spacer"></div>
+          <span class="tag">${UI.escapeHtml(s.major)}</span>`;
+
+        strip.style.display = 'flex';
+        strip.innerHTML = `
+          <span>数据编号 <b>#${UI.escapeHtml(s.id)}</b></span>
+          <span>录入时间 <b>${UI.fmtDate(s.created_at)}</b></span>
+          <span>最后更新 <b>${UI.fmtDate(s.updated_at, true)}</b></span>
+          <span>档案状态 <b style="color:#0f9d76">正常</b></span>`;
+
+        const item = (k, v, span2) =>
+          `<div class="detail-item ${span2 ? 'span2' : ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+        grid.innerHTML = [
+          item('学号', UI.escapeHtml(s.student_no)),
+          item('姓名', UI.escapeHtml(s.name)),
+          item('性别', UI.escapeHtml(s.gender)),
+          item('年龄', `${UI.escapeHtml(s.age)} 岁`),
+          item('班级', UI.escapeHtml(s.class_name)),
+          item('专业', UI.escapeHtml(s.major)),
+          item('手机号', s.phone ? UI.escapeHtml(s.phone) : '<span style="color:#b6bccd">未填写</span>'),
+          item('邮箱', s.email ? UI.escapeHtml(s.email) : '<span style="color:#b6bccd">未填写</span>'),
+          item('档案创建时间', UI.fmtDate(s.created_at, true), true)
+        ].join('');
+
+        if (me.user.role === 'admin') {
+          actions.style.display = 'flex';
+          document.getElementById('editBtn').href = `/student-form.html?id=${s.id}`;
+          document.getElementById('delBtn').addEventListener('click', async () => {
+            const ok = await UI.confirmDialog({
+              title: '删除学生档案',
+              message: `确定要删除「${s.name}」的信息吗？该操作不可恢复。`,
+              confirmText: '确认删除',
+              danger: true
+            });
+            if (!ok) return;
+            try {
+              await API.del(`/api/students/${s.id}`);
+              UI.toast('已删除该学生信息', 'ok');
+              setTimeout(() => location.replace('students.html'), 600);
+            } catch (err) {
+              UI.toast(err.message, 'err');
+            }
+          });
+        }
+      } catch (err) {
+        head.innerHTML = `
+          <div class="avatar" style="background:#fee2e2;color:#b91c1c">!</div>
+          <div><h3>无法查看该学生</h3><div class="sub">${UI.escapeHtml(err.message)}</div></div>`;
+        grid.innerHTML = '';
+      }
+    })();
+  </script>
+</body>
+</html>
