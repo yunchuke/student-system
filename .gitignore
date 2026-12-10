@@ -10,3 +10,5 @@ data/demo.json
 .server.log
 .server.err
 _test-conn.js
+
+_run*
