@@ -128,3 +128,13 @@ vercel
 - 首次部署后请立即修改默认管理员密码（账号设置页）。
 - `SESSION_SECRET` 建议显式配置一长串随机字符；未配置时由 `DATABASE_URL` 派生，更换数据库会导致已登录会话失效。
 - 学生注册接口对学号唯一性做了数据库层约束（`UNIQUE`），并发注册不会产生重复记录。
+---
+
+## 线上地址
+
+https://project-8h4qj.vercel.app
+
+已部署在 Vercel（项目 studenthtmlvercelplan，团队 lss060513-2954），数据库为 Neon Postgres，运行时 mode: neon。
+推送到 GitHub yunchuke/student-system 的 main 分支即自动构建部署。
+
+线上已验证：9 个页面 / 静态资源全部 200；/api/auth/login、/api/auth/me、/api/stats、/api/students 全通；错误密码返回 401，重复学号返回 409；/lib、/scripts、/db、/data、server.js 等源码路径已通过 ercel.json 的 redirects 统一拦到 404 页。
