@@ -9,6 +9,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - name: Wait for Vercel
+        run: sleep 90
+
       - name: Probe pages
         run: |
           BASE=https://project-8h4qj.vercel.app
