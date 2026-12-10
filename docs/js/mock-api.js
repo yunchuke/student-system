@@ -35,7 +35,7 @@
     const data = {
       adminSeq: 2,
       studentSeq: SEED.length + 1,
-      admins: [{ id: 1, username: 'admin', name: '系统管理员', pwd: digest('admin'), created_at: new Date(now).toISOString() }],
+      admins: [{ id: 1, username: 'admin', name: '系统管理员', pwd: digest('123456'), created_at: new Date(now).toISOString() }],
       students: [],
       session: null
     };

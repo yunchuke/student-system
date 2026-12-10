@@ -55,7 +55,7 @@
         </form>
 
         <div class="auth-tip" id="roleTip">
-          默认管理员账号：<b>admin</b> &nbsp;/&nbsp; 默认密码：<b>admin</b>
+          请使用管理员账号登录系统
         </div>
 
         <div class="auth-foot" id="footArea" style="display: none">
@@ -97,13 +97,13 @@
           label.innerHTML = '管理员用户名<span class="req">*</span>';
           input.placeholder = '请输入管理员用户名';
           input.value = '';
-          tip.innerHTML = '默认管理员账号：<b>admin</b> &nbsp;/&nbsp; 默认密码：<b>admin</b>';
+          tip.innerHTML = '请使用管理员账号登录系统';
           foot.style.display = 'none';
         } else {
           label.innerHTML = '学号<span class="req">*</span>';
           input.placeholder = '请输入您的学号';
           input.value = '';
-          tip.innerHTML = '学生使用<b>学号</b>登录；演示账号 <b>2024011501</b>，密码 <b>123456</b>';
+          tip.innerHTML = '请使用学号和密码登录';
           foot.style.display = 'block';
         }
       }

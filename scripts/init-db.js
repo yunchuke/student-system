@@ -1,4 +1,4 @@
-/* 数据库初始化：建表 + 预置管理员 admin/admin + 演示学生数据
+/* 数据库初始化：建表 + 预置管理员 admin/123456 + 演示学生数据
    用法：在项目根目录执行  npm run init-db
    需要先配置 .env.local 中的 DATABASE_URL（或已设置同名环境变量） */
 const fs = require('fs');
@@ -80,8 +80,8 @@ async function main() {
   await sql('CREATE INDEX IF NOT EXISTS idx_students_class ON students (class_name)');
   await sql('CREATE INDEX IF NOT EXISTS idx_students_major ON students (major)');
 
-  console.log('→ 预置管理员 admin / admin');
-  const adminHash = await hashPassword('admin');
+  console.log('→ 预置管理员 admin / 123456');
+  const adminHash = await hashPassword('123456');
   await sql(
     `INSERT INTO admins (username, name, password_hash) VALUES ('admin', '系统管理员', $1)
      ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, name = EXCLUDED.name`,
@@ -101,7 +101,7 @@ async function main() {
 
   const total = await sql('SELECT COUNT(*)::int AS c FROM students');
   console.log(`\n[✓] 初始化完成，当前学生记录：${total[0].c} 条`);
-  console.log('    管理员登录：admin / admin');
+  console.log('    管理员登录：admin / 123456');
   console.log('    学生登录示例：2024011501 / 123456\n');
 }
 
