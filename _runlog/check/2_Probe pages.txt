@@ -1,0 +1,64 @@
+﻿2026-12-10T11:15:34.1162807Z ##[group]Run for BASE in https://project-8h4qj.vercel.app https://studenthtmlvercelplan.vercel.app https://student-system.vercel.app; do
+2026-12-10T11:15:34.1164920Z [36;1mfor BASE in https://project-8h4qj.vercel.app https://studenthtmlvercelplan.vercel.app https://student-system.vercel.app; do[0m
+2026-12-10T11:15:34.1166333Z [36;1m  echo "===== $BASE ====="[0m
+2026-12-10T11:15:34.1167367Z [36;1m  curl -sS -o /dev/null -w "root=%{http_code}\n" --max-time 25 "$BASE/" || echo "root=ERR"[0m
+2026-12-10T11:15:34.1168656Z [36;1m  curl -sS -o /dev/null -w "students=%{http_code}\n" --max-time 25 "$BASE/students.html" || echo "students=ERR"[0m
+2026-12-10T11:15:34.1170089Z [36;1m  curl -sS -o /dev/null -w "css=%{http_code}\n" --max-time 25 "$BASE/css/style.css" || echo "css=ERR"[0m
+2026-12-10T11:15:34.1171366Z [36;1m  curl -sS -o /dev/null -w "leak_lib=%{http_code}\n" --max-time 25 "$BASE/lib/db.js" || echo "leak_lib=ERR"[0m
+2026-12-10T11:15:34.1172529Z [36;1m  echo "--- body head ---"[0m
+2026-12-10T11:15:34.1173775Z [36;1m  curl -sS --max-time 25 "$BASE/" | head -c 400[0m
+2026-12-10T11:15:34.1174487Z [36;1m  echo[0m
+2026-12-10T11:15:34.1175127Z [36;1m  echo[0m
+2026-12-10T11:15:34.1175660Z [36;1mdone[0m
+2026-12-10T11:15:34.1626875Z shell: /usr/bin/bash -e {0}
+2026-12-10T11:15:34.1627923Z ##[endgroup]
+2026-12-10T11:15:34.1826419Z ===== https://project-8h4qj.vercel.app =====
+2026-12-10T11:15:34.3504116Z root=200
+2026-12-10T11:15:34.4532166Z students=200
+2026-12-10T11:15:34.5552171Z css=200
+2026-12-10T11:15:34.6440755Z leak_lib=200
+2026-12-10T11:15:34.6448693Z --- body head ---
+2026-12-10T11:15:34.7119321Z <!DOCTYPE html>
+2026-12-10T11:15:34.7120626Z <html lang="zh-CN">
+2026-12-10T11:15:34.7122000Z <head>
+2026-12-10T11:15:34.7123140Z   <meta charset="UTF-8" />
+2026-12-10T11:15:34.7124758Z   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+2026-12-10T11:15:34.7246738Z   <title>登录 · 学生信息管理系统</title>
+2026-12-10T11:15:34.7247584Z   <link rel="stylesheet" href="/css/style.css" />
+2026-12-10T11:15:34.7248317Z </head>
+2026-12-10T11:15:34.7248766Z <body>
+2026-12-10T11:15:34.7249380Z   <div class="auth-page">
+2026-12-10T11:15:34.7250142Z     <section class="auth-hero">
+2026-12-10T11:15:34.7250719Z       <div class="auth-brand">
+2026-12-10T11:15:34.7251357Z         <div class="auth-logo">🎓</div>
+2026-12-10T11:15:34.7252654Z        
+2026-12-10T11:15:34.7252927Z 
+2026-12-10T11:15:34.7253245Z ===== https://studenthtmlvercelplan.vercel.app =====
+2026-12-10T11:15:34.8934403Z root=200
+2026-12-10T11:15:34.9745909Z students=404
+2026-12-10T11:15:35.0474370Z css=200
+2026-12-10T11:15:35.0992858Z leak_lib=404
+2026-12-10T11:15:35.1000816Z --- body head ---
+2026-12-10T11:15:35.1631936Z <!DOCTYPE html>
+2026-12-10T11:15:35.1633436Z <html lang="zh-CN">
+2026-12-10T11:15:35.1634888Z <head>
+2026-12-10T11:15:35.1636356Z   <meta charset="UTF-8">
+2026-12-10T11:15:35.1638745Z   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+2026-12-10T11:15:35.1642135Z   <title>学生信息管理系统 - 登录</title>
+2026-12-10T11:15:35.1643889Z   <link rel="stylesheet" href="/css/style.css">
+2026-12-10T11:15:35.1645713Z </head>
+2026-12-10T11:15:35.1646773Z <body>
+2026-12-10T11:15:35.1647877Z   <div class="container">
+2026-12-10T11:15:35.1649266Z     <div class="card">
+2026-12-10T11:15:35.1650716Z       <h1>📚 学生信息管理系统</h1>
+2026-12-10T11:15:35.1652574Z       <form id="loginForm">
+2026-12-10T11:15:35.1658704Z         <div class="for
+2026-12-10T11:15:35.1659614Z 
+2026-12-10T11:15:35.1660520Z ===== https://student-system.vercel.app =====
+2026-12-10T11:15:37.6686350Z root=200
+2026-12-10T11:15:37.7853278Z students=200
+2026-12-10T11:15:37.9001723Z css=200
+2026-12-10T11:15:37.9872747Z leak_lib=200
+2026-12-10T11:15:37.9881880Z --- body head ---
+2026-12-10T11:15:38.0935390Z {"message":"hello"}
+2026-12-10T11:15:38.0935837Z 

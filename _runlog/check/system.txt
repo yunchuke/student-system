@@ -1,0 +1,8 @@
+2026-12-10T11:15:31.4170000Z Requested labels: ubuntu-latest
+2026-12-10T11:15:31.4170000Z Job defined at: yunchuke/student-system/.github/workflows/verify.yml@refs/heads/main
+2026-12-10T11:15:31.4170000Z Waiting for a runner to pick up this job...
+2026-12-10T11:15:31.4080000Z Evaluating check.if
+2026-12-10T11:15:31.4080000Z Evaluating: success()
+2026-12-10T11:15:31.4080000Z Result: true
+2026-12-10T11:15:31.6850000Z Job is about to start running on the hosted runner: GitHub Actions 1000000000
+2026-12-10T11:15:31.6840000Z Job is waiting for a hosted runner to come online.

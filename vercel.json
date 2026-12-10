@@ -6,6 +6,20 @@
       "maxDuration": 10
     }
   },
+  "redirects": [
+    { "source": "/lib/(.*)", "destination": "/404.html", "permanent": false },
+    { "source": "/scripts/(.*)", "destination": "/404.html", "permanent": false },
+    { "source": "/db/(.*)", "destination": "/404.html", "permanent": false },
+    { "source": "/data/(.*)", "destination": "/404.html", "permanent": false },
+    { "source": "/node_modules/(.*)", "destination": "/404.html", "permanent": false },
+    { "source": "/server.js", "destination": "/404.html", "permanent": false },
+    { "source": "/package.json", "destination": "/404.html", "permanent": false },
+    { "source": "/package-lock.json", "destination": "/404.html", "permanent": false },
+    { "source": "/vercel.json", "destination": "/404.html", "permanent": false },
+    { "source": "/.env(.*)", "destination": "/404.html", "permanent": false },
+    { "source": "/.gitignore", "destination": "/404.html", "permanent": false },
+    { "source": "/.vercelignore", "destination": "/404.html", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
     { "source": "/api/(.*)", "destination": "/api/$1" }

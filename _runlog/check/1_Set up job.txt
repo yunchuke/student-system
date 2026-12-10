@@ -1,0 +1,31 @@
+﻿2026-12-10T11:15:33.9323655Z Current runner version: '2.338.2'
+2026-12-10T11:15:33.9363612Z ##[group]Runner Image Provisioner
+2026-12-10T11:15:33.9365050Z Hosted Compute Agent
+2026-12-10T11:15:33.9366115Z Version: 20261111.635
+2026-12-10T11:15:33.9367389Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T11:15:33.9368760Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T11:15:33.9370084Z Worker ID: {2caa9e89-2e9a-43fe-8436-4628f411e8b5}
+2026-12-10T11:15:33.9371433Z Region: eastus
+2026-12-10T11:15:33.9372770Z Cloud: Azure
+2026-12-10T11:15:33.9373699Z ##[endgroup]
+2026-12-10T11:15:33.9376573Z ##[group]Operating System
+2026-12-10T11:15:33.9377683Z Ubuntu
+2026-12-10T11:15:33.9378587Z 26.04.1
+2026-12-10T11:15:33.9379596Z LTS
+2026-12-10T11:15:33.9380483Z ##[endgroup]
+2026-12-10T11:15:33.9381873Z ##[group]Runner Image
+2026-12-10T11:15:33.9383036Z Image: ubuntu-26.04
+2026-12-10T11:15:33.9384176Z Version: 20261129.15.1
+2026-12-10T11:15:33.9386190Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-10T11:15:33.9389454Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-10T11:15:33.9391255Z ##[endgroup]
+2026-12-10T11:15:33.9393606Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T11:15:33.9396699Z Contents: read
+2026-12-10T11:15:33.9397740Z Metadata: read
+2026-12-10T11:15:33.9398909Z Packages: read
+2026-12-10T11:15:33.9399973Z ##[endgroup]
+2026-12-10T11:15:33.9403459Z Secret source: Actions
+2026-12-10T11:15:33.9404971Z Cache mode: write
+2026-12-10T11:15:33.9406558Z Prepare workflow directory
+2026-12-10T11:15:33.9906849Z Prepare all required actions
+2026-12-10T11:15:34.0047483Z Complete job name: check
