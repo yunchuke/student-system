@@ -1,5 +1,12 @@
-node_modules
+node_modules/
+.vercel/
+data/demo.json
 .env
 .env.local
 .DS_Store
 *.log
+# 本地运行时文件
+*.pid
+.server.log
+.server.err
+_test-conn.js

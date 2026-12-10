@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生信息 · 学生信息管理系统</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="sidebar-backdrop" id="backdrop"></div>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <div class="content">
+        <div class="page-head">
+          <div>
+            <h2>学生信息管理</h2>
+            <p>支持按学号、姓名、班级、专业检索，可新增、编辑与删除学生档案</p>
+          </div>
+          <div class="spacer"></div>
+          <a class="btn btn-primary" href="/student-form.html">+ 新增学生</a>
+        </div>
+
+        <section class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <span class="ico">🔍</span>
+              <input class="input" id="searchInput" type="search" placeholder="搜索学号 / 姓名 / 班级 / 专业" />
+            </div>
+            <select class="input" id="genderFilter">
+              <option value="">全部性别</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
+            <select class="input" id="majorFilter">
+              <option value="">全部专业</option>
+            </select>
+            <select class="input" id="sortSelect">
+              <option value="new">最近录入</option>
+              <option value="no">按学号排序</option>
+              <option value="name">按姓名排序</option>
+              <option value="age">按年龄排序</option>
+            </select>
+            <div class="spacer"></div>
+            <button class="btn btn-ghost btn-sm" id="resetBtn">重置筛选</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th style="min-width: 190px">学生</th>
+                  <th class="hide-md">性别</th>
+                  <th class="hide-sm">年龄</th>
+                  <th>班级</th>
+                  <th class="hide-md">专业</th>
+                  <th class="hide-sm">联系方式</th>
+                  <th style="text-align: right; min-width: 168px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody">
+                <tr><td colspan="7" style="padding: 40px 18px"><div class="skeleton-line" style="width: 70%"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pager">
+            <span class="info" id="pagerInfo">正在加载…</span>
+            <div class="spacer"></div>
+            <div id="pagerBtns" style="display: flex; gap: 6px; flex-wrap: wrap"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/layout.js"></script>
+  <script>
+    (async function () {
+      const me = await bootLayout({ active: 'students', title: '学生信息管理', crumb: '首页 / 学生信息', allow: ['admin'] });
+      if (!me) return;
+
+      const state = {
+        q: UI.getQuery('q') || '',
+        gender: UI.getQuery('gender') || '',
+        major: UI.getQuery('major') || '',
+        sort: 'new',
+        page: Number(UI.getQuery('page')) || 1,
+        pageSize: 8,
+        total: 0
+      };
+
+      const tbody = document.getElementById('tbody');
+      const pagerInfo = document.getElementById('pagerInfo');
+      const pagerBtns = document.getElementById('pagerBtns');
+      const searchInput = document.getElementById('searchInput');
+      const genderFilter = document.getElementById('genderFilter');
+      const majorFilter = document.getElementById('majorFilter');
+      const sortSelect = document.getElementById('sortSelect');
+
+      searchInput.value = state.q;
+      genderFilter.value = state.gender;
+      sortSelect.value = state.sort;
+
+      /* 专业筛选选项 */
+      API.get('/api/stats')
+        .then((res) => {
+          (res.majorList || []).forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = m;
+            majorFilter.appendChild(opt);
+          });
+          majorFilter.value = state.major;
+        })
+        .catch(() => {});
+
+      function rowHtml(s) {
+        return `
+          <tr data-id="${s.id}">
+            <td>
+              <div class="cell-user">
+                <div class="avatar">${UI.escapeHtml(UI.initials(s.name))}</div>
+                <div>
+                  <b>${UI.escapeHtml(s.name)}</b>
+                  <span>${UI.escapeHtml(s.student_no)}</span>
+                </div>
+              </div>
+            </td>
+            <td class="hide-md" data-label="性别"><span class="tag ${s.gender === '男' ? 'male' : 'female'}">${UI.escapeHtml(s.gender)}</span></td>
+            <td class="hide-sm" data-label="年龄">${UI.escapeHtml(s.age)} 岁</td>
+            <td data-label="班级">${UI.escapeHtml(s.class_name)}</td>
+            <td class="hide-md" data-label="专业">${UI.escapeHtml(s.major)}</td>
+            <td class="hide-sm" data-label="联系方式">${s.phone ? UI.escapeHtml(s.phone) : '<span style="color:#b6bccd">未填写</span>'}</td>
+            <td>
+              <div class="row-actions">
+                <a class="link-btn" href="/student-detail.html?id=${s.id}" title="查看详情">查看</a>
+                <a class="link-btn" href="/student-form.html?id=${s.id}" title="编辑">编辑</a>
+                <button class="link-btn danger" data-del="${s.id}" data-name="${UI.escapeHtml(s.name)}" title="删除">删除</button>
+              </div>
+            </td>
+          </tr>`;
+      }
+
+      async function load() {
+        tbody.innerHTML = '<tr><td colspan="7" style="padding: 34px 18px"><div class="skeleton-line" style="width: 70%"></div></td></tr>';
+        const params = new URLSearchParams({
+          q: state.q,
+          gender: state.gender,
+          major: state.major,
+          sort: state.sort,
+          page: String(state.page),
+          pageSize: String(state.pageSize)
+        });
+
+        try {
+          const res = await API.get(`/api/students?${params.toString()}`);
+          state.total = res.total;
+
+          if (!res.rows.length) {
+            const isFiltered = state.q || state.gender || state.major;
+            tbody.innerHTML = `
+              <tr><td colspan="7">
+                <div class="empty">
+                  <span class="emoji">${isFiltered ? '🔍' : '📋'}</span>
+                  <b>${isFiltered ? '没有找到匹配的学生' : '暂无学生信息'}</b>
+                  <p>${isFiltered ? '试试更换关键词或清空筛选条件' : '点击右上角「新增学生」录入第一条档案'}</p>
+                </div>
+              </td></tr>`;
+          } else {
+            tbody.innerHTML = res.rows.map(rowHtml).join('');
+          }
+
+          const start = (res.page - 1) * res.pageSize + 1;
+          const end = Math.min(res.total, res.page * res.pageSize);
+          pagerInfo.textContent = res.total
+            ? `共 ${res.total} 名学生 · 当前显示第 ${start}-${end} 条`
+            : '共 0 名学生';
+
+          renderPager(res.page, Math.max(1, Math.ceil(res.total / res.pageSize)));
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><span class="emoji">⚠️</span><b>加载失败</b><p>${UI.escapeHtml(err.message)}</p></div></td></tr>`;
+          pagerInfo.textContent = '加载失败';
+          pagerBtns.innerHTML = '';
+        }
+      }
+
+      function renderPager(page, pages) {
+        if (pages <= 1) {
+          pagerBtns.innerHTML = '';
+          return;
+        }
+        let html = `<button class="page-dot" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''}>上一页</button>`;
+        const list = [];
+        for (let i = 1; i <= pages; i += 1) {
+          if (i === 1 || i === pages || Math.abs(i - page) <= 1) list.push(i);
+          else if (list[list.length - 1] !== '...') list.push('...');
+        }
+        list.forEach((p) => {
+          if (p === '...') html += '<span style="color:#b6bccd;padding:0 2px">…</span>';
+          else html += `<button class="page-dot ${p === page ? 'active' : ''}" data-page="${p}">${p}</button>`;
+        });
+        html += `<button class="page-dot" data-page="${page + 1}" ${page === pages ? 'disabled' : ''}>下一页</button>`;
+        pagerBtns.innerHTML = html;
+      }
+
+      pagerBtns.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        state.page = Number(btn.dataset.page);
+        load();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      tbody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-del]');
+        if (!btn) return;
+        const id = btn.dataset.del;
+        const name = btn.dataset.name;
+        const ok = await UI.confirmDialog({
+          title: '删除学生档案',
+          message: `确定要删除「${name}」的信息吗？该操作不可恢复。`,
+          confirmText: '确认删除',
+          danger: true
+        });
+        if (!ok) return;
+
+        try {
+          const res = await API.del(`/api/students/${id}`);
+          UI.toast(res.message || '删除成功', 'ok');
+          if (document.querySelectorAll('#tbody tr[data-id]').length === 1 && state.page > 1) state.page -= 1;
+          load();
+        } catch (err) {
+          UI.toast(err.message, 'err');
+        }
+      });
+
+      searchInput.addEventListener(
+        'input',
+        UI.debounce(() => {
+          state.q = searchInput.value.trim();
+          state.page = 1;
+          load();
+        }, 300)
+      );
+
+      genderFilter.addEventListener('change', () => {
+        state.gender = genderFilter.value;
+        state.page = 1;
+        load();
+      });
+
+      majorFilter.addEventListener('change', () => {
+        state.major = majorFilter.value;
+        state.page = 1;
+        load();
+      });
+
+      sortSelect.addEventListener('change', () => {
+        state.sort = sortSelect.value;
+        state.page = 1;
+        load();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.q = '';
+        state.gender = '';
+        state.major = '';
+        state.sort = 'new';
+        state.page = 1;
+        searchInput.value = '';
+        genderFilter.value = '';
+        majorFilter.value = '';
+        sortSelect.value = 'new';
+        load();
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

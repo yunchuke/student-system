@@ -1,0 +1,9 @@
+node_modules
+data
+screenshots
+.vercel
+.git
+*.log
+.env.local
+.env
+_test-conn.js
