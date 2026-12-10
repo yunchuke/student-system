@@ -1,0 +1,36 @@
+name: verify-deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe pages
+        run: |
+          for BASE in https://project-8h4qj.vercel.app https://studenthtmlvercelplan.vercel.app https://student-system.vercel.app; do
+            echo "===== $BASE ====="
+            curl -sS -o /dev/null -w "root=%{http_code}\n" --max-time 25 "$BASE/" || echo "root=ERR"
+            curl -sS -o /dev/null -w "students=%{http_code}\n" --max-time 25 "$BASE/students.html" || echo "students=ERR"
+            curl -sS -o /dev/null -w "css=%{http_code}\n" --max-time 25 "$BASE/css/style.css" || echo "css=ERR"
+            curl -sS -o /dev/null -w "leak_lib=%{http_code}\n" --max-time 25 "$BASE/lib/db.js" || echo "leak_lib=ERR"
+            echo "--- body head ---"
+            curl -sS --max-time 25 "$BASE/" | head -c 400
+            echo
+            echo
+          done
+
+      - name: Probe API
+        run: |
+          BASE=https://project-8h4qj.vercel.app
+          echo "--- login ---"
+          curl -sS -c c.txt -w "\nstatus=%{http_code}\n" --max-time 30 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' -d '{"username":"admin","password":"admin","role":"admin"}' || echo "login=ERR"
+          echo "--- me ---"
+          curl -sS -b c.txt -w "\nstatus=%{http_code}\n" --max-time 30 "$BASE/api/auth/me" || echo "me=ERR"
+          echo "--- stats ---"
+          curl -sS -b c.txt -w "\nstatus=%{http_code}\n" --max-time 30 "$BASE/api/stats" || echo "stats=ERR"
+          echo "--- list ---"
+          curl -sS -b c.txt -w "\nstatus=%{http_code}\n" --max-time 30 "$BASE/api/students?page=1&pageSize=3" || echo "list=ERR"
+          echo "--- wrong password ---"
+          curl -sS -o /dev/null -w "badlogin=%{http_code}\n" --max-time 30 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' -d '{"username":"admin","password":"x","role":"admin"}' || echo "badlogin=ERR"
