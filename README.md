@@ -20,15 +20,15 @@
 
 | # | 页面 | 文件 | 说明 |
 | --- | --- | --- | --- |
-| 1 | 登录页 | `public/index.html` | 管理员 / 学生双身份切换登录 |
-| 2 | 注册页 | `public/register.html` | 学生注册，学号唯一校验 |
-| 3 | 数据概览 | `public/dashboard.html` | 统计卡片、专业分布条形图、最近录入、快捷入口 |
-| 4 | 学生信息管理 | `public/students.html` | 列表、关键词搜索、性别 / 专业筛选、排序、分页、删除 |
-| 5 | 新增 / 编辑 | `public/student-form.html` | 新增学生；`?id=` 进入编辑并可重置密码 |
-| 6 | 学生详情 | `public/student-detail.html` | 完整档案展示、编辑与删除入口 |
-| 7 | 个人信息 | `public/profile.html` | 学生查看本人档案；管理员查看账号信息；均支持改密码 |
+| 1 | 登录页 | `index.html` | 管理员 / 学生双身份切换登录 |
+| 2 | 注册页 | `register.html` | 学生注册，学号唯一校验 |
+| 3 | 数据概览 | `dashboard.html` | 统计卡片、专业分布条形图、最近录入、快捷入口 |
+| 4 | 学生信息管理 | `students.html` | 列表、关键词搜索、性别 / 专业筛选、排序、分页、删除 |
+| 5 | 新增 / 编辑 | `student-form.html` | 新增学生；`?id=` 进入编辑并可重置密码 |
+| 6 | 学生详情 | `student-detail.html` | 完整档案展示、编辑与删除入口 |
+| 7 | 个人信息 | `profile.html` | 学生查看本人档案；管理员查看账号信息；均支持改密码 |
 
-外加 `public/404.html` 兜底页。
+外加 `404.html` 兜底页。
 
 界面预览见 `screenshots/` 目录（登录、概览、列表、编辑、详情、学生端、移动端）。
 
@@ -46,7 +46,8 @@ student-management/
 │  ├─ store.js             本地 JSON 演示存储
 │  ├─ http.js              请求解析、统一错误处理、权限校验
 │  └─ validate.js          字段校验
-├─ public/                 前端页面、样式、脚本
+├─ *.html                 7 个页面 + 404（部署在站点根目录）
+├─ css/  js/               样式与公共脚本
 ├─ db/schema.sql           建表 SQL
 ├─ scripts/init-db.js      一键初始化数据库并写入预置账号与演示数据
 ├─ server.js               本地开发服务器（无需 Vercel CLI）
@@ -98,7 +99,7 @@ vercel
 3. 重新部署 `vercel --prod`，访问根路径即为登录页。
 4. 生产库初始化：把 `.env.local` 指向 Neon 生产连接串后执行 `npm run init-db`。
 
-`vercel.json` 已配置静态资源重写规则：根路径 → `public/index.html`，其余非 `/api` 请求映射到 `public/` 目录。
+`vercel.json` 已配置重写规则：根路径 `/` → `index.html`，`/api/*` 交给 Serverless Functions。页面、样式、脚本都放在仓库根目录，Vercel 直接作为静态资源托管。
 
 ## 七、接口速查
 

@@ -25,8 +25,22 @@ const { URL } = require('url');
 })();
 
 const PORT = Number(process.env.PORT || 3000);
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const WEB_ROOT = __dirname;
 const API_DIR = path.join(__dirname, 'api');
+
+/* 本地开发时禁止直接暴露的路径 */
+const BLOCKED_PREFIX = ['/api/', '/lib/', '/db/', '/scripts/', '/data/', '/node_modules/', '/.git/', '/.vercel/'];
+const BLOCKED_FILES = [
+  '/server.js',
+  '/package.json',
+  '/package-lock.json',
+  '/vercel.json',
+  '/.env',
+  '/.env.local',
+  '/.env.example',
+  '/.gitignore',
+  '/.vercelignore'
+];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -122,15 +136,25 @@ const server = http.createServer(async (req, res) => {
   }
 
   /* 静态资源 */
+  const blocked =
+    BLOCKED_FILES.includes(pathname) ||
+    BLOCKED_PREFIX.some((prefix) => pathname.startsWith(prefix)) ||
+    pathname === '/api';
+  if (blocked) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.end('Not Found');
+  }
+
   let rel = pathname === '/' ? '/index.html' : pathname;
-  let file = path.join(PUBLIC_DIR, rel);
-  if (!file.startsWith(PUBLIC_DIR)) {
+  let file = path.join(WEB_ROOT, rel);
+  if (!file.startsWith(WEB_ROOT)) {
     res.statusCode = 403;
     return res.end('Forbidden');
   }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
   if (!fs.existsSync(file)) {
-    const notFound = path.join(PUBLIC_DIR, '404.html');
+    const notFound = path.join(WEB_ROOT, '404.html');
     res.statusCode = 404;
     if (fs.existsSync(notFound)) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
